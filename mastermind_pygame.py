@@ -383,28 +383,33 @@ def main_loop():
             if event.type == pygame.QUIT:
                 running = False
 
+            # ---- MOUSE BUTTON DOWN : on exécute l'action immédiatement si on clique sur un bouton.
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 pos = event.pos
+                # palette
                 code = palette_hit_test(pos)
                 if code:
                     add_color_to_guess(code)
-                # boutons : marque pressé si on clique dessus
+
+                # boutons : marque 'pressed' et exécute l'action immédiatement (évite le problème
+                # où le mouseup arrive en dehors du bouton)
                 for b in (btn_new, btn_validate, btn_clear):
                     if b["rect"].collidepoint(pos):
                         b["pressed"] = True
+                        # action immédiate sur le down (plus réactif)
+                        if b is btn_new:
+                            start_new_game()
+                        elif b is btn_validate:
+                            handle_validate()
+                        elif b is btn_clear:
+                            handle_clear()
 
+            # ---- MOUSE BUTTON UP : seulement remettre l'état 'pressed' à False
             elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
-                pos = event.pos
+                # remise à False des boutons (pas d'appel d'action ici pour éviter double-trigger)
                 for b in (btn_new, btn_validate, btn_clear):
                     if b["pressed"]:
                         b["pressed"] = False
-                        if b["rect"].collidepoint(pos):
-                            if b is btn_new:
-                                start_new_game()
-                            elif b is btn_validate:
-                                handle_validate()
-                            elif b is btn_clear:
-                                handle_clear()
 
             elif event.type == pygame.MOUSEMOTION:
                 pos = event.pos
@@ -456,3 +461,4 @@ if __name__ == "__main__":
 # ----------------------------
 # FIN MERCI !
 # ----------------------------
+
